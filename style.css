@@ -1,0 +1,519 @@
+/* ============================
+   全体の色設定（ベージュ系）
+   ============================ */
+:root {
+  --bg: #f4efe6;        /* 背景ベージュ */
+  --card: #fffaf3;      /* カード背景 */
+  --text: #4a3f35;      /* 文字色 */
+  --muted: #a89b8d;     /* 薄い文字色 */
+  --accent: #b48a60;    /* ボタンなどアクセント */
+  --accent-dark: #93704f;
+  --accent-darker: #7d5f40;
+  --border: #d6c8b8;    /* 枠線 */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ============================
+   全体レイアウト
+   ============================ */
+body {
+  font-family: "Yu Gothic", "Hiragino Sans", sans-serif;
+  background: var(--bg);
+  margin: 0;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  color: var(--text);
+}
+
+/* メインの箱 */
+.container {
+  width: 100%;
+  max-width: 640px;
+  background: var(--card);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* タイトル */
+h1 {
+  margin: 0 0 16px 0;
+  color: #5a4a42;
+}
+
+/* ============================
+   入力系（input / select / 検索）
+   ============================ */
+
+input,
+select {
+  background-color: #fffdf8;
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+/* 「＋ タスクを追加」ボタン */
+.primary-add-btn {
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* 検索ボックス */
+#search-input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background-color: #fffdf8;
+  font-size: 0.95rem;
+}
+
+#search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 6px rgba(180, 138, 96, 0.3);
+  outline: none;
+}
+
+/* ボタン */
+
+button {
+  background-color: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+button:hover {
+  background-color: var(--accent-dark);
+  transform: translateY(-1px);
+}
+
+button:active {
+  background-color: var(--accent-darker);
+  transform: translateY(0);
+}
+
+/* キャンセルなどのサブボタン */
+.secondary-btn {
+  background-color: #e0d6c9;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.secondary-btn:hover {
+  background-color: #d1c4b5;
+}
+
+/* 今日のタスクボタン */
+#today-filter {
+  background-color: var(--accent);
+}
+
+/* ============================
+   上部の操作エリア（controls）
+   ============================ */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+/* 上のボタン（完了削除、カレンダー、今日） */
+.controls .top-row {
+  display: flex;
+  gap: 8px;
+}
+
+.controls .top-row button {
+  flex: 1;
+}
+
+/* 並び替え＆カテゴリ表示 */
+.controls .bottom-row {
+  display: flex;
+  gap: 16px;
+}
+
+.controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.controls select {
+  font-size: 0.9rem;
+}
+
+/* ============================
+   タスク一覧
+   ============================ */
+
+#task-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+/* 1個分のタスク（PC・タブレット） */
+#task-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+#task-list li:hover {
+  background: #f1e8da;
+}
+
+/* タスクのタイトル */
+#task-list li .title {
+  flex-grow: 1;
+  margin: 0 6px;
+  line-height: 1.3;
+  font-size: 0.95rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* カテゴリタグ */
+.category-tag {
+  font-size: 0.8rem;
+  background: #eee3d3;
+  padding: 3px 6px;
+  border-radius: 6px;
+  margin-left: 4px;
+  color: #5b4c3e;
+}
+
+/* 期限表示 */
+.deadline {
+  font-size: 0.8rem;
+  color: #555;
+  margin-left: 8px;
+}
+
+/* 期限切れ・期限近い */
+#task-list li.expired {
+  background-color: #ffe6e6 !important;
+}
+
+#task-list li.near-deadline {
+  background-color: #fff8e1 !important;
+}
+
+#task-list li.near-deadline .deadline {
+  color: #e65100;
+  font-weight: 600;
+}
+
+/* 完了済みタスク */
+.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* 削除・編集ボタン*/
+.delete-btn,
+.edit-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-left: 6px;
+  color: var(--text);
+  box-shadow: none;
+  padding: 2px 4px;
+}
+
+.delete-btn:hover {
+  color: #e74c3c;
+}
+
+.edit-btn:hover {
+  color: var(--accent-dark);
+}
+
+/* 優先度による色のライン*/
+
+.high {
+  border-left: 6px solid #e57373 !important;
+}
+
+.medium {
+  border-left: 6px solid #f2b544 !important;
+}
+
+.low {
+  border-left: 6px solid #81c784 !important;
+}
+
+.high span {
+  color: #a53a3a;
+}
+
+.medium span {
+  color: #b8832d;
+}
+
+.low span {
+  color: #5f7b42;
+}
+
+/* カレンダー*/
+
+#calendar {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* カレンダーボタン */
+.fc .fc-button {
+  background-color: #b48a60 !important;
+  border: none !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 6px !important;
+  padding: 4px 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.fc .fc-button:hover {
+  background-color: #93704f !important;
+}
+
+.fc .fc-button:active {
+  background-color: #7d5f40 !important;
+}
+
+/* todayボタンが押されてるとき */
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+  background-color: #a27a55 !important;
+  color: #fff !important;
+}
+
+/* カレンダー文字色など */
+.fc .fc-toolbar-title {
+  color: #5a4a42 !important;
+  font-weight: 700;
+}
+
+.fc-col-header-cell-cushion {
+  color: #5a4a42 !important;
+  font-weight: 600;
+}
+
+.fc-daygrid-day-number {
+  color: #5a4a42 !important;
+  font-weight: 600;
+}
+
+/* 今日の日付背景 */
+.fc .fc-daygrid-day.fc-day-today {
+  background-color: #fff4dd !important;
+  border-radius: 6px;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: #d6c8b8 !important;
+}
+
+/* タスク追加モーダル*/
+
+/* 画面背景 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  display: none;            
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* JSで .is-open が付いたときだけ表示する */
+.modal-overlay.is-open {
+  display: flex;
+}
+
+/*モーダル本体 */
+.modal {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 20px 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+  color: #5a4a42;
+}
+
+/* モーダル内フォーム */
+.modal-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.modal-form input,
+.modal-form select {
+  width: 100%;
+}
+
+/* モーダル下部ボタン並び */
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* 期限入力「年/月/日」（スマホ）*/
+
+@media (max-width: 600px) {
+  .deadline-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .deadline-wrapper input[type="date"] {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    background-color: #fffdf8;
+  }
+
+  .deadline-wrapper::before {
+    content: "年/月/日";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #b8afa0;
+    pointer-events: none;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+
+  .deadline-wrapper.has-value::before {
+    content: "";
+  }
+}
+
+/* スマホ用レイアウト（〜600px）*/
+
+@media (max-width: 600px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  body {
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 100%;
+    width: 100%;
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    text-align: center;
+  }
+
+  .primary-add-btn {
+    font-size: 1rem;
+    padding: 10px 12px;
+  }
+
+  #search-input {
+    font-size: 0.95rem;
+    padding: 10px;
+  }
+
+  .controls .top-row,
+  .controls .bottom-row {
+    flex-direction: column;
+  }
+
+  .controls .top-row button,
+  .controls .bottom-row label {
+    width: 100%;
+  }
+
+  #task-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+  }
+
+  #task-list li .title {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  .category-tag,
+  .deadline {
+    font-size: 0.75rem;
+  }
+
+  .delete-btn,
+  .edit-btn {
+    align-self: flex-end;
+    font-size: 0.9rem;
+  }
+
+  .modal {
+    max-width: calc(100% - 32px);
+    padding: 18px 14px;
+  }
+}
