@@ -364,7 +364,7 @@ button:active {
   z-index: 1000;
 }
 
-/* JSで .is-open が付いたときだけ表示する */
+/* JSで .is-open が付いたときだけ表示する（※display制御はJSでも） */
 .modal-overlay.is-open {
   display: flex;
 }
@@ -516,4 +516,51 @@ button:active {
     max-width: calc(100% - 32px);
     padding: 18px 14px;
   }
+}
+
+/* ====== ヘルプモーダル関連 ====== */
+
+/* 右上の？ボタン */
+.help-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 1100;
+}
+
+/* ヘルプ用オーバーレイ */
+.help-overlay {
+  display: none;              /* JSで 'flex' に変更 */
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ヘルプモーダル本体 */
+.help-modal-content {
+  background: var(--card);
+  color: var(--text);
+  padding: 20px 24px;
+  border-radius: 16px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ×ボタン（タスク・ヘルプ共通） */
+.close {
+  float: right;
+  font-size: 24px;
+  cursor: pointer;
 }

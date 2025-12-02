@@ -1,4 +1,6 @@
-//要素
+// ============================
+// 要素取得
+// ============================
 const form = document.getElementById('task-form');
 const input = document.getElementById('task-input');
 const list = document.getElementById('task-list');
@@ -14,7 +16,7 @@ const sortSelect = document.getElementById('sort-select');
 const toggleBtn = document.getElementById('toggle-view');
 const calendarContainer = document.getElementById('calendar');
 
-// モーダル
+// タスク追加モーダル関連
 const openModalBtn = document.getElementById('open-task-modal');
 const closeModalBtn = document.getElementById('close-task-modal');
 const taskModal = document.getElementById('task-modal');
@@ -42,53 +44,61 @@ let showingToday = false;
 // カレンダーインスタンス
 let calendarInstance = null;
 
-
-// モーダル開閉
-
+// ============================
+// モーダル開閉（タスク追加）
+// ============================
 function openTaskModal() {
   if (!taskModal) return;
+  // CSS側の .modal-overlay.is-open と連動
   taskModal.classList.add('is-open');
 }
 
 function closeTaskModal() {
   if (!taskModal) return;
-
   taskModal.classList.remove('is-open');
 
   // 入力リセット
   if (form) {
     form.reset();
   }
-
   // 年/月/日ガイドクラスもリセット
   if (deadlineWrapper) {
     deadlineWrapper.classList.remove('has-value');
   }
 }
 
+// ボタンとオーバーレイにイベント付与
 if (openModalBtn) {
   openModalBtn.addEventListener('click', openTaskModal);
 }
-
 if (closeModalBtn) {
   closeModalBtn.addEventListener('click', closeTaskModal);
 }
-
 if (taskModal) {
-  taskModal.addEventListener('click', function (e) {
+  taskModal.addEventListener('click', (e) => {
     if (e.target === taskModal) {
       closeTaskModal();
     }
   });
 }
 
-// ローカルストレージ保存
+// ローカル時間で「YYYY-MM-DD」を返すヘルパー
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
+// ============================
+// ローカルストレージ保存
+// ============================
 function saveTasks() {
   const tasks = [];
-
   const lis = document.querySelectorAll('#task-list li');
-  lis.forEach(function (li) {
+
+  lis.forEach((li) => {
     const titleElem = li.querySelector('.title');
     const deadlineElem = li.querySelector('.deadline');
 
@@ -112,11 +122,11 @@ function saveTasks() {
     const category = li.dataset.category || 'private';
 
     tasks.push({
-      title: title,
-      priority: priority,
-      deadline: deadline,
-      completed: completed,
-      category: category
+      title,
+      priority,
+      deadline,
+      completed,
+      category
     });
   });
 
@@ -129,13 +139,14 @@ function loadTasks() {
   if (!data) return;
 
   const tasks = JSON.parse(data);
-  tasks.forEach(function (task) {
+  tasks.forEach((task) => {
     addTask(task.title, task.priority, task.deadline, task.completed, task.category);
   });
 }
 
-
+// ============================
 // タスク1個分の生成
+// ============================
 function addTask(taskText, priority, deadline, completed, category) {
   if (!priority) priority = 'medium';
   if (!category) category = 'private';
@@ -177,7 +188,7 @@ function addTask(taskText, priority, deadline, completed, category) {
   }
 
   // タイトルクリックで完了、未完了切り替え
-  titleSpan.addEventListener('click', function () {
+  titleSpan.addEventListener('click', () => {
     li.classList.toggle('completed');
     saveTasks();
     refreshCalendarEvents();
@@ -187,7 +198,7 @@ function addTask(taskText, priority, deadline, completed, category) {
   const deleteBtn = document.createElement('button');
   deleteBtn.textContent = '❌';
   deleteBtn.classList.add('delete-btn');
-  deleteBtn.addEventListener('click', function (e) {
+  deleteBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     li.remove();
     saveTasks();
@@ -198,7 +209,7 @@ function addTask(taskText, priority, deadline, completed, category) {
   const editBtn = document.createElement('button');
   editBtn.textContent = '✏️';
   editBtn.classList.add('edit-btn');
-  editBtn.addEventListener('click', function (e) {
+  editBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const newText = window.prompt('タスクを編集', titleSpan.textContent);
     if (newText !== null) {
@@ -211,7 +222,7 @@ function addTask(taskText, priority, deadline, completed, category) {
     }
   });
 
-  // li追加要素
+  // li へ追加
   li.appendChild(titleSpan);
   li.appendChild(categoryTag);
   if (deadlineSpan) {
@@ -223,10 +234,11 @@ function addTask(taskText, priority, deadline, completed, category) {
   list.appendChild(li);
 }
 
+// ============================
 // フォーム送信（タスク追加）
-
+// ============================
 if (form) {
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!input) return;
 
@@ -245,18 +257,23 @@ if (form) {
     if (deadlineInput) {
       deadlineInput.value = '';
     }
+    if (deadlineWrapper) {
+      deadlineWrapper.classList.remove('has-value');
+    }
 
     closeTaskModal();
   });
 }
 
+// ============================
 // カテゴリフィルタ
+// ============================
 if (filterSelect) {
-  filterSelect.addEventListener('change', function () {
+  filterSelect.addEventListener('change', () => {
     const selected = filterSelect.value;
     const lis = document.querySelectorAll('#task-list li');
 
-    lis.forEach(function (li) {
+    lis.forEach((li) => {
       if (selected === 'all' || li.dataset.category === selected) {
         li.style.display = '';
       } else {
@@ -266,18 +283,18 @@ if (filterSelect) {
   });
 }
 
-
+// ============================
 // 検索（タイトル、カテゴリ）
-
-window.addEventListener('load', function () {
+// ============================
+function initSearch() {
   const searchInput = document.getElementById('search-input');
   if (!searchInput) return;
 
-  searchInput.addEventListener('input', function () {
+  searchInput.addEventListener('input', () => {
     const keyword = searchInput.value.toLowerCase();
     const lis = document.querySelectorAll('#task-list li');
 
-    lis.forEach(function (li) {
+    lis.forEach((li) => {
       const titleElem = li.querySelector('.title');
       const categoryTagElem = li.querySelector('.category-tag');
 
@@ -296,21 +313,15 @@ window.addEventListener('load', function () {
       }
     });
   });
-});
+}
 
-// 起動時処理
-
-window.addEventListener('load', function () {
-  loadTasks();
-  refreshCalendarEvents();
-});
-
-
+// ============================
 // 完了タスク全削除
+// ============================
 if (clearCompletedBtn) {
-  clearCompletedBtn.addEventListener('click', function () {
+  clearCompletedBtn.addEventListener('click', () => {
     const completedLis = document.querySelectorAll('#task-list li.completed');
-    completedLis.forEach(function (li) {
+    completedLis.forEach((li) => {
       li.remove();
     });
     saveTasks();
@@ -318,15 +329,17 @@ if (clearCompletedBtn) {
   });
 }
 
+// ============================
 // 並び替え
+// ============================
 if (sortSelect) {
-  sortSelect.addEventListener('change', function () {
+  sortSelect.addEventListener('change', () => {
     const sortType = sortSelect.value;
     const lis = Array.from(document.querySelectorAll('#task-list li'));
 
     if (sortType === 'priority') {
       const order = { high: 3, medium: 2, low: 1 };
-      lis.sort(function (a, b) {
+      lis.sort((a, b) => {
         const pa = a.classList.contains('high')
           ? 'high'
           : a.classList.contains('medium')
@@ -342,12 +355,13 @@ if (sortSelect) {
         return order[pb] - order[pa];
       });
     } else if (sortType === 'incomplete-first') {
-      lis.sort(function (a, b) {
+      lis.sort((a, b) => {
         const aCompleted = a.classList.contains('completed') ? 1 : 0;
         const bCompleted = b.classList.contains('completed') ? 1 : 0;
         return aCompleted - bCompleted;
       });
     } else if (sortType === 'created') {
+      // 作成順は一旦全部消して再ロード
       list.innerHTML = '';
       loadTasks();
       refreshCalendarEvents();
@@ -355,7 +369,7 @@ if (sortSelect) {
     }
 
     list.innerHTML = '';
-    lis.forEach(function (li) {
+    lis.forEach((li) => {
       list.appendChild(li);
     });
     saveTasks();
@@ -363,15 +377,14 @@ if (sortSelect) {
   });
 }
 
-
+// ============================
 // カレンダー関連
-
-
+// ============================
 function createCalendarEvents(filterDate) {
   const events = [];
   const lis = document.querySelectorAll('#task-list li');
 
-  lis.forEach(function (li) {
+  lis.forEach((li) => {
     const titleElem = li.querySelector('.title');
     const deadlineElem = li.querySelector('.deadline');
 
@@ -394,16 +407,15 @@ function createCalendarEvents(filterDate) {
     const color = PRIORITY_COLORS[priority] || PRIORITY_COLORS.low;
 
     events.push({
-      title: title,
+      title,
       start: deadlineText,
-      color: color
+      color
     });
   });
 
   return events;
 }
 
-// カレンダーにイベント反映する
 function updateCalendarEvents(filterDate) {
   if (!calendarContainer) return;
   if (typeof FullCalendar === 'undefined') return;
@@ -428,31 +440,29 @@ function updateCalendarEvents(filterDate) {
   calendarInstance.removeAllEvents();
   calendarInstance.addEventSource(events);
 
-  // レイアウト
-  setTimeout(function () {
+  setTimeout(() => {
     calendarInstance.updateSize();
   }, 0);
 }
 
-// カレンダーを更新
 function refreshCalendarEvents() {
   const filterDate = showingToday
-    ? new Date().toISOString().split('T')[0]
+    ? getTodayISO()
     : null;
   updateCalendarEvents(filterDate);
 }
 
-
-// リスト、カレンダー切り替えボタン
-
-window.addEventListener('load', function () {
+// ============================
+// リスト / カレンダー切り替え
+// ============================
+function initToggleView() {
   if (!toggleBtn || !calendarContainer || !list) return;
 
   let calendarVisible = false;
   calendarContainer.style.display = 'none';
   toggleBtn.textContent = '📅 カレンダー表示に切り替え';
 
-  toggleBtn.addEventListener('click', function () {
+  toggleBtn.addEventListener('click', () => {
     calendarVisible = !calendarVisible;
 
     if (calendarVisible) {
@@ -461,7 +471,7 @@ window.addEventListener('load', function () {
       toggleBtn.textContent = '📝 リスト表示に切り替え';
 
       const filterDate = showingToday
-        ? new Date().toISOString().split('T')[0]
+      ? getTodayISO()
         : null;
       updateCalendarEvents(filterDate);
     } else {
@@ -470,15 +480,17 @@ window.addEventListener('load', function () {
       toggleBtn.textContent = '📅 カレンダー表示に切り替え';
     }
   });
-});
+}
 
-
+// ============================
 // 今日のタスク表示ボタン
-window.addEventListener('load', function () {
+// ============================
+function initTodayFilter() {
   if (!todayBtn) return;
 
-  todayBtn.addEventListener('click', function () {
-    const todayISO = new Date().toISOString().split('T')[0];
+  todayBtn.addEventListener('click', () => {
+    const todayISO = getTodayISO();
+
 
     // すべて→今日
     if (!showingToday) {
@@ -486,7 +498,7 @@ window.addEventListener('load', function () {
       todayBtn.textContent = 'すべて表示';
 
       const lis = document.querySelectorAll('#task-list li');
-      lis.forEach(function (li) {
+      lis.forEach((li) => {
         const deadlineElem = li.querySelector('.deadline');
         const deadlineText = deadlineElem
           ? deadlineElem.textContent.replace('期限: ', '')
@@ -507,7 +519,7 @@ window.addEventListener('load', function () {
     todayBtn.textContent = '今日のタスクを表示';
 
     const lis = document.querySelectorAll('#task-list li');
-    lis.forEach(function (li) {
+    lis.forEach((li) => {
       li.style.display = '';
     });
 
@@ -516,10 +528,11 @@ window.addEventListener('load', function () {
       calendarInstance.gotoDate(new Date());
     }
   });
-});
+}
 
-// 期限入力の「年/月/日」ガイド制御
-
+// ============================
+// 期限入力の「年/月/日」ガイド
+// ============================
 if (deadlineInput && deadlineWrapper) {
   function updateDeadlinePlaceholder() {
     if (deadlineInput.value) {
@@ -533,3 +546,46 @@ if (deadlineInput && deadlineWrapper) {
   deadlineInput.addEventListener('change', updateDeadlinePlaceholder);
   deadlineInput.addEventListener('input', updateDeadlinePlaceholder);
 }
+
+// ============================
+// 説明モーダル（ヘルプ）
+// ============================
+const helpBtn = document.getElementById('help-btn');
+const helpModal = document.getElementById('help-modal');
+const closeHelp = document.getElementById('close-help');
+
+function openHelpModal() {
+  if (!helpModal) return;
+  helpModal.style.display = 'flex';   // help-overlay は flex 前提
+}
+
+function closeHelpModal() {
+  if (!helpModal) return;
+  helpModal.style.display = 'none';
+}
+
+if (helpBtn && helpModal && closeHelp) {
+  helpBtn.addEventListener('click', openHelpModal);
+  closeHelp.addEventListener('click', closeHelpModal);
+
+  // オーバーレイ外クリックで閉じる
+  window.addEventListener('click', (e) => {
+    if (e.target === helpModal) {
+      closeHelpModal();
+    }
+  });
+}
+
+// ============================
+// 起動時処理
+// ============================
+window.addEventListener('load', () => {
+  loadTasks();
+  initSearch();
+  initToggleView();
+  initTodayFilter();
+  refreshCalendarEvents();
+
+  // 起動時に説明を表示
+  openHelpModal();
+});

@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
@@ -7,6 +8,8 @@
 
   <!-- アプリスタイル -->
   <link rel="stylesheet" href="style.css" />
+  <meta name="robots" content="noindex, nofollow">
+
 </head>
 <body>
   <main class="container">
@@ -112,12 +115,31 @@
     </div>
   </div>
 
+      <!-- 説明ボタン -->
+  <button id="help-btn" class="help-button">？</button>
+
+  <!-- 操作説明モーダル（ヘルプ専用） -->
+  <div id="help-modal" class="help-overlay">
+    <div class="help-modal-content">
+      <span id="close-help" class="close">&times;</span>
+      <h2>操作説明</h2>
+      <ul>
+        <li>タスクを追加 → 「＋ タスクを追加」ボタン</li>
+        <li>タスク名を編集 → ✏️をクリック</li>
+        <li>タスクを削除→ ❌をクリック</li>
+        <li>タスクを完了 → タスク内クリック</li>
+        <li>検索機能 → タスク名、カテゴリ名で検索可能</li>
+        <li>期限切れタスクは赤く、 期限が近いタスクは黄色く表示されます。</li>
+      </ul>
+    </div>
+  </div>
+
   <!-- FullCalendar本体（カレンダー用） -->
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
   <!-- 日本語表記 -->
   <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.19/locales-all.global.min.js"></script>
 
-  <!--スクリプト -->
+  <!-- スクリプト（いちばん最後！） -->
   <script src="script.js"></script>
 </body>
 </html>
